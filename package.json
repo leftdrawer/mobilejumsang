@@ -1,0 +1,13 @@
+{
+  "name": "mobilejumsang",
+  "private": true,
+  "description": "휴대점상 검사. 앱 본체는 index.html 이며 이 파일은 배포 동작을 바꾸지 않는다.",
+  "scripts": {
+    "test": "node scripts/check.mjs && node --test scripts/rice-mound.test.mjs scripts/coin-overlap.test.mjs scripts/home-rice-contact.test.mjs && node scripts/part1.test.mjs",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}
