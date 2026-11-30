@@ -1,0 +1,55 @@
+name: CI
+
+# 저장소에 있는 검사와 화면 비교만 한다.
+# GitHub Pages 배포(pages-build-deployment)는 이 워크플로와 따로 돈다.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: 기존 검사
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 무결성 (check.mjs)
+        run: node scripts/check.mjs
+      - name: 쌀더미·엽전 겹침·첫 화면 쌀
+        run: node --test scripts/rice-mound.test.mjs scripts/coin-overlap.test.mjs scripts/home-rice-contact.test.mjs
+      - name: 주역·월드 해제 (part1)
+        run: node scripts/part1.test.mjs
+
+  visual:
+    name: 화면 회귀
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: 의존성
+        run: npm ci
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+      - name: 기준 화면과 비교
+        run: npx playwright test
+      - name: 어긋난 화면
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
