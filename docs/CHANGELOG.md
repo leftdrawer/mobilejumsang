@@ -5,6 +5,12 @@
 > 버전 규칙은 `PROJECT.md` 참고. 미배포 작업은 "미배포"로 표시하고 배포 시 확정한다.
 
 
+## v1.3.28 (로컬 검증판, 미배포) — 2026-12-12
+
+- 길게 울리던 합성음 대신 동전 녹음을 쓴다. 상판과 닢끼리 닿는 소리를 세 종류씩 준비했다. 충격의 종류와 속도에 따라 80ms 구간을 골라 재생한다. 물리·점사 판정은 유지했다.
+- assets/coin-hits.wav는 [Vinrax의 Coin Drop](https://opengameart.org/content/coin-drop)과 [Spring Spring의 Purchasing Sound Effect](https://opengameart.org/content/purchasing-sound-effect)에서 짧은 타격과 반발을 각각 골라 필터·혼합한 32kHz 모노 PCM이다. 두 녹음의 이용 조건은 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)이다. 실제 상평통보 녹음으로 확인된 자료는 아니다.
+- index.html과 sw.js 버전을 올렸다. 첫 설치 직후 오프라인에서도 엽전 소리와 결과 화면이 동작하도록 음원 및 기존 eunho-fx.js·css를 미리 저장한다.
+
 ## v1.3.27 (로컬 검증판, 미배포) — 2026-12-12
 
 - 엽전이 더 짤그랑거리도록 나무 저음은 낮추고, 상판에 튈 때도 황동의 울림을 남겼다. 닢끼리 부딪힐 때는 가까운 두 주파수를 겹치고 감쇠 시간을 늘렸다. 약한 반발음도 더 들리게 했다.
