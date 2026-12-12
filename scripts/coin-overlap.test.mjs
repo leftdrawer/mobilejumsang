@@ -111,3 +111,46 @@ test('when every coin overlaps, parity falls back to the actual seven-coin count
   assert.match(html, /\$\{parityCount%2\?'홀':'짝'\}/,
     'the displayed verdict must be derived from the computed coin count');
 });
+
+// At +9 mm the lowest edge of the tilted upper coin is over the lower face.
+// Its distance to that face is exactly gap, independent of the tilt.
+test('offset, tilted coins use the real edge-to-face gap on either side of 0.4 mm', () => {
+  for (const degrees of [1, 2, 5, 12, 20]) {
+    const a = degrees * Math.PI / 180;
+    const q = { x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) };
+    for (const gap of [0.35, 0.399, 0.4, 0.401, 0.45]) {
+      const y = (2 + Math.cos(a) + 12 * Math.sin(a) + gap) / 1000;
+      const result = judgeCoins([coin(0), coin(0.009, y, q)]);
+      assert.deepEqual(result.links, gap <= 0.4 ? [[0, 1]] : [], degrees + ' deg / ' + gap + ' mm');
+    }
+  }
+});
+
+const phys = html.slice(html.indexOf('/* COIN_PHYS_BEGIN */'), html.indexOf('/* COIN_PHYS_END */'));
+const project = Function(phys + '; return projectCoinBodies')();
+function body(x, y, speed, tilt = 0) {
+  let v = {x:0, y:speed, z:0}, w = {x:0, y:0, z:0};
+  return {
+    translation: () => ({x, y, z:0}), rotation: () => ({x:0,y:0,z:Math.sin(tilt/2),w:Math.cos(tilt/2)}),
+    isSleeping: () => false, gravityScale: () => 1, setTranslation() {},
+    linvel: () => v, angvel: () => w, setLinvel(p) {v=p;}, setAngvel(p) {w=p;},
+  };
+}
+test('a hard wooden impact rebounds and signals once, resting pressure stays silent', () => {
+  const hits = [], b = body(0, 0.001, -1.2);
+  project([b], (...args) => hits.push(args));
+  assert.ok(b.linvel().y > 0.4);
+  assert.deepEqual(hits, [['f0', 1.2]]);
+  project([body(0,0.001,-0.041)], (...args) => hits.push(args));
+  assert.equal(hits.length, 1);
+});
+test('a second coin catches a landing and emits a metal contact', () => {
+  const hits = [];
+  project([body(0,0.001,0), body(0.008,0.003,-0.75)], key => hits.push(key));
+  assert.deepEqual(hits, ['c0:1', 'f0']);
+});
+test('a coin at one degree still rolls toward flat instead of freezing above the board', () => {
+  const b = body(0,0.00121,0,Math.PI/180);
+  project([b]);
+  assert.ok(b.angvel().z < -0.08);
+});
