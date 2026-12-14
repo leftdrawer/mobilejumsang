@@ -6257,20 +6257,13 @@ function judge(){
     p:{x:meshes[i].position.x,y:meshes[i].position.y,z:meshes[i].position.z},
     q:b.rotation(),ti:tiltOf(b.rotation()),f:faceOf(b.rotation())
   }));
-  // 실제 화면 메시의 위치와 회전으로 원기둥 표면 간격을 계산한다.
-  // 수평 중심 거리만으로는 높이 차나 기울기를 무시해 떨어져 보이는 닢도 겹침 처리한다.
-  // 서로 0.4mm 안으로 닿은 쌍만 둘 다 버리고, 사슬은 그렇게 닿은 쌍만 따라간다.
-  // 15°를 넘고 다른 닢에 닿지 않은 것만 혼자 버린다.
-  // 은호당님 판정(2026-12-14): 상판에 나란히 누워 테두리만 닿은 닢은 낱개다. 버리는 것은 기대거나 얹힌 닢뿐이다.
-  // 상판에 누웠다 = 2.5° 이하로 납작하고 가장 낮은 점이 반 두께보다 아래(멈춘 닢은 0.06° 이하·0.05mm 이하, 얹힌 닢은 1.96mm 이상).
-  // 둘 다 누웠어도 수평 중심이 1.94*R_C 안이면 그린 자리가 포개져 보이므로 겹침이다.
-  const onBoard=o=>{ const ny=Math.cos(o.ti*Math.PI/180);
-    return o.ti<=2.5 && o.p.y-(H_C*ny+R_C*Math.sqrt(Math.max(0,1-ny*ny)))<H_C; };
-  const sideBySide=(A,B)=>onBoard(A)&&onBoard(B)&&Math.hypot(A.p.x-B.p.x,A.p.z-B.p.z)>=1.94*R_C;
+  // 은호당님 판정(2026-12-14): 테두리만 닿은 쌍은 어느 높이에서도 연결하지 않는다.
+  // 수평으로 포개지고 표면 틈도 0.4mm 이내인 쌍만 제외한다. 혼자 기운 닢의 기준은 그대로다.
+  const overlaps=(a,b)=>Math.hypot(a.p.x-b.p.x,a.p.z-b.p.z)<1.94*R_C && coinsTouch(a,b);
   const up=P.map(o=>o.ti>15);
   touchLinks=[];
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
-    const hit=coinsTouch(P[i], P[j]) && !sideBySide(P[i], P[j]);
+    const hit=overlaps(P[i], P[j]);
     if(!hit) continue;
     up[i]=true; up[j]=true;
     touchLinks.push([i,j]);

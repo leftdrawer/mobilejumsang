@@ -67,6 +67,39 @@ test('two flat coins lying side by side with touching rims are both singles', ()
   }
 });
 
+test('a single next to the rim of a raised stack stays clean in either order', () => {
+  // 아래 두 닢의 중심은 32mm 간격. 얹힌 닢만 옆 낱개와 테가 닿는다.
+  const lower = coin(-0.038), upper = coin(-0.030, 0.003);
+  for (const gap of [0, 0.0001]) {
+    const side = coin(-0.006 + gap);
+    for (const [row, pair, single] of [
+      [[lower, upper, side], [0, 1], 2],
+      [[side, upper, lower], [1, 2], 0],
+    ]) {
+      const result = judgeCoins(row, { syncDisplay: true });
+      assert.deepEqual(result.links, [pair]);
+      assert.equal(result.materials[single], 'clean');
+      assert.equal(result.cleanCount, 5);
+      assert.equal(result.parityCount, 5);
+    }
+  }
+});
+
+test('two stacks touching only at the upper rims have no cross-link', () => {
+  const result = judgeCoins([
+    coin(0, 0.001, IDENTITY, -0.020), coin(0, 0.003, IDENTITY, -0.012),
+    coin(0, 0.003, IDENTITY, 0.012), coin(0, 0.001, IDENTITY, 0.020),
+  ]);
+  assert.deepEqual(result.links, [[0, 1], [2, 3]]);
+  assert.equal(result.cleanCount, 3);
+});
+
+test('a raised rim that actually extends over a third coin still links it', () => {
+  const result = judgeCoins([coin(-0.038), coin(-0.030, 0.003), coin(-0.007)]);
+  assert.deepEqual(result.links, [[0, 1], [1, 2]]);
+  assert.equal(result.parityCount, 4);
+});
+
 test('screenshot case: seven flat coins, two touching side by side, count as seven singles (odd)', () => {
   const result = judgeCoins([
     coin(-0.05), coin(-0.02, 0.001, IDENTITY, -0.03), coin(0.0, 0.001, IDENTITY, 0.03),
