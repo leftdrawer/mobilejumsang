@@ -57,11 +57,39 @@ test('close horizontal centers separated in height are not classified as overlap
   assert.equal(result.materials[1], 'clean');
 });
 
-test('actual flat-cylinder overlap is caught even just beyond the former 1.94R cutoff', () => {
-  const result = judgeCoins([coin(0), coin(0.0235)]);
+// 은호당님 판정(2026-12-14): 상판에 나란히 누워 테두리만 닿은 닢은 낱개다. 기대거나 얹힌 닢만 버린다.
+test('two flat coins lying side by side with touching rims are both singles', () => {
+  for (const x of [0.0235, 0.0240, 0.0242]) {
+    const result = judgeCoins([coin(0), coin(x)]);
+    assert.deepEqual(result.links, [], x * 1000 + ' mm');
+    assert.equal(result.materials[0], 'clean');
+    assert.equal(result.materials[1], 'clean');
+  }
+});
+
+test('screenshot case: seven flat coins, two touching side by side, count as seven singles (odd)', () => {
+  const result = judgeCoins([
+    coin(-0.05), coin(-0.02, 0.001, IDENTITY, -0.03), coin(0.0, 0.001, IDENTITY, 0.03),
+    coin(0.03), coin(0.06, 0.001, IDENTITY, -0.02),
+    coin(0.10, 0.001, IDENTITY, -0.012), coin(0.10, 0.001, IDENTITY, 0.0121),
+  ], { padToSeven: false });
+  assert.deepEqual(result.links, []);
+  assert.equal(result.cleanCount, 7);
+  assert.equal(result.parityCount % 2 ? '홀' : '짝', '홀');
+});
+
+test('flat coins drawn visibly overlapped (centres inside 1.94R) still count as overlap', () => {
+  const result = judgeCoins([coin(0), coin(0.023)]);
   assert.deepEqual(result.links, [[0, 1]]);
-  assert.equal(result.materials[0], 'dead');
-  assert.equal(result.materials[1], 'dead');
+});
+
+test('a coin leaning on a flat neighbour is overlap even though its lowest rim is on the board', () => {
+  const a = 6 * Math.PI / 180;
+  const q = { x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) };
+  // 오른쪽 테가 상판에, 왼쪽 테가 이웃 닢(두께 2mm) 위에 얹혀 6° 기울었다.
+  const y = (Math.cos(a) + 12 * Math.sin(a)) / 1000;
+  const result = judgeCoins([coin(0), coin(0.0225, y + 0.00005, q)]);
+  assert.deepEqual(result.links, [[0, 1]]);
 });
 
 test('nearby edge-on coins are not classified by their horizontal centers alone', () => {
@@ -69,15 +97,17 @@ test('nearby edge-on coins are not classified by their horizontal centers alone'
   assert.deepEqual(result.links, []);
 });
 
-test('the documented 0.4 mm surface-contact tolerance is preserved', () => {
-  const withinTolerance = judgeCoins([coin(0), coin(0.0242)]);
-  const outsideTolerance = judgeCoins([coin(0), coin(0.0246)]);
+test('the documented 0.4 mm surface-contact tolerance is preserved for a coin resting on another', () => {
+  // 위 닢이 아래 닢 위에 반쯤 얹혔다(밑면이 아래 닢 윗면 2mm 에서 틈만큼 뜸).
+  const withinTolerance = judgeCoins([coin(0), coin(0.012, 0.003 + 0.00035)]);
+  const outsideTolerance = judgeCoins([coin(0), coin(0.012, 0.003 + 0.00045)]);
   assert.deepEqual(withinTolerance.links, [[0, 1]]);
   assert.deepEqual(outsideTolerance.links, []);
 });
 
 test('only directly touching links are recorded in a three-coin chain', () => {
-  const result = judgeCoins([coin(0), coin(0.0238), coin(0.0476)]);
+  // 계단처럼 반씩 얹힌 세 닢: 0-1, 1-2 만 닿고 0-2 는 2mm 떨어졌다.
+  const result = judgeCoins([coin(0), coin(0.012, 0.003), coin(0.024, 0.005)]);
   assert.deepEqual(result.links, [[0, 1], [1, 2]]);
 });
 
