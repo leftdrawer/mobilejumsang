@@ -2,14 +2,15 @@
 # python tools/coin_back_glyphs.py <원본 폴더> <출력 폴더>
 #   원본 폴더: v1.3.1 의 coin_back_{albedo,normal,orm}.webp (git show 127371f:assets/...)
 # - 원본 金은 아래 획이 구멍 테에 붙어 있어 앱이 불러올 때 58px 올려 그렸다(layoutCoinBack). 그 자리 옮김을 여기서 먼저 하고 굽는다.
-# - 글꼴은 한컴바탕(원본 金과 같은 명조 모양). 획 굵기는 원본 金의 넓이에 맞춰 굵힌다.
+# - 글꼴은 Noto Serif KR Regular(SIL OFL 1.1, 명조). 공개 배포라 한컴바탕 등 사용 조건이 불분명한 글꼴은 쓰지 않는다.
+#   획 굵기는 원본 金의 넓이에 맞춰 굵힌다. 글꼴 경로는 세 번째 인자로 바꿀 수 있다.
 # - 요철 기울기·색·ORM 값은 원본 金에서 재서 그대로 쓴다.
 import sys, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 SRC, DST = sys.argv[1:3]
-FONT = 'C:/Windows/Fonts/HANBatang.ttf'
+FONT = sys.argv[3] if len(sys.argv) > 3 else 'C:/Windows/Fonts/NotoSerifKR-Regular.otf'   # Noto Serif KR (SIL OFL 1.1)
 N = 1024
 FRAME_TOP, FRAME_BOT = 367, 658          # 네모 구멍 테 바깥 위·아래 (px)
 GLYPH_BOT = 313                          # 金 아래 끝. 테와 54px
