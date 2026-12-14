@@ -106,7 +106,7 @@ for (const viewport of VIEWPORTS) {
         const loading = document.getElementById('loading');
         return loading && getComputedStyle(loading).display === 'none';
       }, null, { timeout: 30000 });
-      await page.waitForFunction(() => document.querySelector('.ver')?.textContent === 'v1.3.28');
+      await page.waitForFunction(() => document.querySelector('.ver')?.textContent === 'v1.3.29');
       const errDisplay = await page.locator('#err').evaluate((el) => getComputedStyle(el).display);
       expect(errDisplay).toBe('none');
       expect(errors, errors.join('\n')).toEqual([]);
