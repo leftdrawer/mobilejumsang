@@ -35,6 +35,18 @@ const SCREENS = [
         window.__api.setScreen('coin');
         window.__api.spawnCoins();
       });
+      // 양쪽 면을 각각 정면에서 볼 때 글자의 좌우가 바뀌지 않아야 한다.
+      const handedness = await page.evaluate(() => {
+        const { attributes: { position, uv }, groups } = window.__dbg.CG;
+        return groups.slice(0, 2).map(({ start, count }) => {
+          let dot = 0;
+          for (let i = start; i < start + count; i++) {
+            dot += position.getX(i) * (uv.getX(i) - 0.5);
+          }
+          return Math.sign(dot);
+        });
+      });
+      expect(handedness).toEqual([1, -1]);
     },
     text: '점상을 짚어 엽전을 던지십시오',
   },
@@ -106,7 +118,7 @@ for (const viewport of VIEWPORTS) {
         const loading = document.getElementById('loading');
         return loading && getComputedStyle(loading).display === 'none';
       }, null, { timeout: 30000 });
-      await page.waitForFunction(() => document.querySelector('.ver')?.textContent === 'v1.3.29');
+      await page.waitForFunction(() => document.querySelector('.ver')?.textContent === 'v1.3.30');
       const errDisplay = await page.locator('#err').evaluate((el) => getComputedStyle(el).display);
       expect(errDisplay).toBe('none');
       expect(errors, errors.join('\n')).toEqual([]);
