@@ -3,7 +3,7 @@
 무구(巫具)를 휴대전화에서 쓰는 점상(占床) 웹앱. 설치형 PWA.
 Three.js + Rapier 물리 엔진으로 3D 무구를 흔들고 던져 점을 친다.
 
-- 현재 판: **v1.3.29** (2026-12-14)
+- 현재 판: **v1.3.30** (2026-12-15)
 - 배포: https://leftdrawer.github.io/mobilejumsang/ (GitHub Pages, `main`을 그대로 올린다)
 - 저장소: https://github.com/leftdrawer/mobilejumsang
 
@@ -11,7 +11,7 @@ Three.js + Rapier 물리 엔진으로 3D 무구를 흔들고 던져 점을 친�
 
 - `index.html`의 `APP_VERSION`
 - 화면의 `<div class="ver">`
-- `sw.js` 캐시 이름 `hyudae-jeomsang-1.3.29`
+- `sw.js` 캐시 이름 `hyudae-jeomsang-1.3.30`
 
 엽전 소리는 `assets/coin-hits.wav`에 들어 있다. 앱은 첫 설치 때 음원과 결과 화면 효과를 캐시에 저장한다.
 
@@ -23,6 +23,7 @@ v1.3.4는 지금 판이 아니다. 2026-11-13에 풀 리퀘스트 #1로 올라�
 
 | 판 | 커밋 | 요지 |
 |----|------|------|
+| v1.3.30 | 엽전 | 뒷면 火·七 좌우 방향과 한 닢이 다른 닢 위에 살짝 얹힌 경우의 판정 수정 |
 | v1.3.29 | `e6b376e`·`2782653` 및 테두리 판정 보완 | 높이와 관계없이 테두리 접촉은 낱개, 뒷면 火·七, 명주실 0~12알 |
 | v1.3.26~28 | `ba2666e`·`ac34ad3`·`324308d` | 엽전 착지·겹침 판정 및 金 간격 수정, 동전 녹음 적용 |
 | v1.3.25 | `49ccb67` (PR #22, `6ca20e4`) | gemini-frontend-design 글자 크기 세 단계, 13px 아래 글자 없음 |

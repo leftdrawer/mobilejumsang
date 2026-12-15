@@ -100,6 +100,28 @@ test('a raised rim that actually extends over a third coin still links it', () =
   assert.equal(result.parityCount, 4);
 });
 
+test('a shallow overlap at different levels counts, a side contact does not', () => {
+  for (const distance of [0.02331, 0.0237, 0.02399]) {
+    assert.deepEqual(judgeCoins([coin(0), coin(distance, 0.00304)]).links, [[0, 1]]);
+    assert.deepEqual(judgeCoins([coin(0), coin(distance)]).links, []);
+  }
+  assert.deepEqual(judgeCoins([coin(0), coin(0.024, 0.00304)]).links, []);
+  assert.deepEqual(judgeCoins([coin(0), coin(0.02365, 0.00345)]).links, []);
+});
+
+test('a raised coin bridges two lower coins while the separate rim pair stays clean', () => {
+  // 12월 15일 배치를 mm로 근사. 왼쪽 두 번째 받침까지 약 23.30mm다.
+  const result = judgeCoins([
+    [-52.009, 3.04, -4.798], [-38.561, 1.02, -11.213], [-37.993, 1.02, 13.819],
+    [-0.117, 1.02, -24.145], [21.683, 1.02, -10.789],
+    [-1.383, 1.02, 14.640], [19.415, 1.02, 26.632],
+  ].map(([x,y,z]) => coin(x/1000, y/1000, IDENTITY, z/1000)), { syncDisplay: true });
+  assert.deepEqual(result.links, [[0, 1], [0, 2]]);
+  assert.deepEqual(result.materials, ['dead','dead','dead','clean','clean','clean','clean']);
+  assert.equal(result.cleanCount, 4);
+  assert.equal(result.parityCount, 4);
+});
+
 test('screenshot case: seven flat coins, two touching side by side, count as seven singles (odd)', () => {
   const result = judgeCoins([
     coin(-0.05), coin(-0.02, 0.001, IDENTITY, -0.03), coin(0.0, 0.001, IDENTITY, 0.03),
