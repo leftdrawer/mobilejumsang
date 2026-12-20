@@ -22,12 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: 무결성 (check.mjs)
-        run: node scripts/check.mjs
-      - name: 쌀더미·엽전 겹침·첫 화면 쌀
-        run: node --test scripts/rice-mound.test.mjs scripts/coin-overlap.test.mjs scripts/home-rice-contact.test.mjs
-      - name: 주역·월드 해제 (part1)
-        run: node scripts/part1.test.mjs
+      - name: 무결성·무구·주역·월드 해제·서비스 워커
+        run: npm test
 
   visual:
     name: 화면 회귀

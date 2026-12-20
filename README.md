@@ -3,7 +3,7 @@
 무구(巫具)를 휴대전화에서 쓰는 점상(占床) 웹앱. 설치형 PWA.
 Three.js + Rapier 물리 엔진으로 3D 무구를 흔들고 던져 점을 친다.
 
-- 현재 판: **v1.3.30** (2026-12-15)
+- 현재 판: **v1.3.31** (2026-12-20)
 - 배포: https://leftdrawer.github.io/mobilejumsang/ (GitHub Pages, `main`을 그대로 올린다)
 - 저장소: https://github.com/leftdrawer/mobilejumsang
 
@@ -11,7 +11,7 @@ Three.js + Rapier 물리 엔진으로 3D 무구를 흔들고 던져 점을 친�
 
 - `index.html`의 `APP_VERSION`
 - 화면의 `<div class="ver">`
-- `sw.js` 캐시 이름 `hyudae-jeomsang-1.3.30`
+- `sw.js` 캐시 이름 `hyudae-jeomsang-1.3.31`
 
 엽전 소리는 `assets/coin-hits.wav`에 들어 있다. 앱은 첫 설치 때 음원과 결과 화면 효과를 캐시에 저장한다.
 
@@ -23,6 +23,7 @@ v1.3.4는 지금 판이 아니다. 2026-11-13에 풀 리퀘스트 #1로 올라�
 
 | 판 | 커밋 | 요지 |
 |----|------|------|
+| v1.3.31 | 서비스 워커 | 휴대점상 구판 캐시만 정리하고 앱 안에서만 새 판 알림 전송 |
 | v1.3.30 | 엽전 | 뒷면 火·七 좌우 방향과 한 닢이 다른 닢 위에 살짝 얹힌 경우의 판정 수정 |
 | v1.3.29 | `e6b376e`·`2782653` 및 테두리 판정 보완 | 높이와 관계없이 테두리 접촉은 낱개, 뒷면 火·七, 명주실 0~12알 |
 | v1.3.26~28 | `ba2666e`·`ac34ad3`·`324308d` | 엽전 착지·겹침 판정 및 金 간격 수정, 동전 녹음 적용 |
@@ -67,11 +68,13 @@ v1.3.9로 올린 판은 없다. v1.3.0과 그 이전은 `docs/CHANGELOG.md` 아�
 
 ```bash
 node scripts/check.mjs
-node --test scripts/rice-mound.test.mjs scripts/coin-overlap.test.mjs scripts/home-rice-contact.test.mjs
+node --test scripts/rice-mound.test.mjs scripts/coin-overlap.test.mjs scripts/home-rice-contact.test.mjs scripts/service-worker.test.mjs
 node scripts/part1.test.mjs
 ```
 
-한 번에 돌리려면 `npm test`다.
+한 번에 돌리려면 `npm test`다. 서비스 워커 검사는 다른 앱의 캐시·탭·요청을 구분하는지 확인한다.
+
+`npm run test:visual -- tests/service-worker.spec.js`는 별도 Chromium 세션에서 실제 서비스 워커를 켜서 구판 캐시 정리, 다른 앱 캐시 보존, 알림을 누른 뒤 새 판 전환, 오프라인 재실행과 음원 로딩을 확인한다.
 
 화면 비교는 Playwright다. 첫 화면, 기 고르기, 엽전(던지기 전), 요미산(점법 고르기), 주역, 산통을 너비 360·390·430·768·1024에서 찍어 `tests/visual.spec.js-snapshots/`의 기준과 비교한다. 산통 산가지처럼 처음 자리를 난수로 잡는 화면은 검사 안에서만 난수 씨앗을 고정한다. 배포되는 앱의 난수는 바꾸지 않는다.
 
