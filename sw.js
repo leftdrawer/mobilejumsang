@@ -3,7 +3,10 @@
         그래서 쓰는 사람은 아무것도 안 해도 다음에 열 때 새 판이 뜬다.
         뒤에서 받은 index.html 이 캐시본과 다르면(SHA-256) 열린 화면에 알려 바로 다시 열 수 있게 한다.
         그림이 바뀌면 아래 캐시 이름을 올려 옛 판을 버린다. */
-const CACHE = 'hyudae-jeomsang-1.3.30';
+const CACHE = 'hyudae-jeomsang-1.3.31';
+// GitHub Pages의 같은 출처에 있는 다른 앱도 CacheStorage와 창 목록을 공유한다.
+const isAppCache = name => /^hyudae-jeomsang-\d+\.\d+\.\d+$/.test(name);
+const inScope = url => url.startsWith(self.registration.scope);
 const FILES = [
   './',
   './index.html',
@@ -51,7 +54,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && isAppCache(k)).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -63,16 +66,15 @@ const hex = buf => crypto.subtle.digest('SHA-256', buf)
 const tellNewVersion = id => {
   const send = n => self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(cs => {
     if (id && n > 0 && !cs.some(c => c.id === id)) return new Promise(r => setTimeout(r, 500)).then(() => send(n - 1));
-    cs.forEach(c => c.postMessage({type: 'hj-new-version'}));
+    cs.filter(c => inScope(c.url)).forEach(c => c.postMessage({type: 'hj-new-version'}));
   });
   return send(20);
 };
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || !inScope(req.url)) return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
   if (url.pathname.endsWith('/sw.js')) return;      // 워커 자신은 늘 새로 받는다
   const isDoc = req.mode === 'navigate';
   const key = url.origin + url.pathname;             // 꼬리(?…)가 달라도 캐시 항목은 하나
